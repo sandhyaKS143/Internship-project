@@ -1,0 +1,202 @@
+from datetime import date
+
+class Hotel:
+    def __init__(self):  # Fixed the constructor name
+        self.rooms = {}
+        self.available_rooms = {
+            'std': [101, 102, 103], 'delux': [201, 202, 203],
+            'execu': [301, 302, 303], 'suite': [401, 402, 403]
+        }
+        self.roomprice = {1: 2000, 2: 4000, 3: 5000, 4: 6000}
+        self.manager_password = "admin123"
+        self.service_costs = {'wifi': 200, 'tv': 150, 'ac': 300, 'non_ac': 0}
+        self.refreshment_costs = {'toothbrush': 50, 'towel': 100, 'cleaning': 200}
+        self.food_prices = {'pizza': 250, 'burger': 150, 'pasta': 200, 'sandwich': 100}
+
+    # Manager Login
+    def manager_login(self):
+        password = input("Enter manager password: ")
+        if password == self.manager_password:
+            print("Manager Login Successful!")
+            self.manager_menu()
+        else:
+            print("Incorrect Password!")
+
+    # Manager Menu
+    def manager_menu(self):
+        while True:
+            print("\n1: View All Bookings\n2: View Available Rooms\n3: Logout")
+            choice = input("Enter your choice: ")
+            if choice == '1':
+                self.view_all_bookings()
+            elif choice == '2':
+                self.view_available_rooms()
+            elif choice == '3':
+                break
+            else:
+                print("Invalid Choice!")
+
+    # View All Bookings
+    def view_all_bookings(self):
+        if self.rooms:
+            print("\n*** All Bookings ***")
+            for room_no, details in self.rooms.items():
+                print(f"Room {room_no}: {details['name']} ({details['phone']})")
+        else:
+            print("No bookings available.")
+
+    # View Available Rooms
+    def view_available_rooms(self):
+        print("\n*** Available Rooms ***")
+        for room_type, rooms in self.available_rooms.items():
+            print(f"{room_type.capitalize()} Rooms: {', '.join(map(str, rooms))}")
+
+    # Customer Login
+    def customer_login(self):
+        phone = input("Enter your contact number: ")
+        if phone in self.rooms:
+            print(f"Welcome back, {self.rooms[phone]['name']}!")
+            self.customer_menu(phone)
+        else:
+            print("No booking found for this contact number!")
+            self.new_check_in(phone)
+
+    # Customer Menu
+    def customer_menu(self, phone):
+        while True:
+            print("\n1: Room Service\n2: Order Food\n3: Refreshments\n4: Check-out\n5: Cancel Booking\n6: Exit")
+            choice = input("Enter your choice: ")
+            if choice == '1':
+                self.room_service(phone)
+            elif choice == '2':
+                self.order_food(phone)
+            elif choice == '3':
+                self.request_refreshments(phone)
+            elif choice == '4':
+                self.check_out(phone)
+                break
+            elif choice == '5':
+                self.cancel_booking(phone)
+                break
+            elif choice == '6':
+                break
+            else:
+                print("Invalid Choice!")
+
+    # Room Service
+    def room_service(self, phone):
+        print("\n*** Room Service Menu ***")
+        print("1. Cleaning: Rs.200  2. Laundry: Rs.150  3. Exit")
+        while True:
+            choice = input("Select your choice: ")
+            if choice == '1':
+                quantity = int(input("Enter quantity: "))
+                self.rooms[phone]['roomservice'] += 200 * quantity
+            elif choice == '2':
+                quantity = int(input("Enter quantity: "))
+                self.rooms[phone]['roomservice'] += 150 * quantity
+            elif choice == '3':
+                break
+            else:
+                print("Invalid Choice!")
+
+    # Request Refreshments
+    def request_refreshments(self, phone):
+        print("\n*** Refreshments Menu ***")
+        print("1. Toothbrush: Rs.50  2. Towel: Rs.100  3. Room Cleaning: Rs.200  4. Exit")
+        while True:
+            choice = input("Select your choice: ")
+            if choice in ['1', '2', '3']:
+                items = ['toothbrush', 'towel', 'cleaning']
+                cost = self.refreshment_costs[items[int(choice) - 1]]
+                quantity = int(input(f"Enter quantity of {items[int(choice) - 1]}: "))
+                self.rooms[phone]['refreshment'] += cost * quantity
+            elif choice == '4':
+                break
+            else:
+                print("Invalid Choice!")
+
+    # Order Food
+    def order_food(self, phone):
+        print("\n*** Room Food Menu ***")
+        print("1. Pizza: Rs.250  2. Burger: Rs.150  3. Pasta: Rs.200  4. Sandwich: Rs.100  5. Exit")
+        while True:
+            choice = input("Select your choice: ")
+            if choice in ['1', '2', '3', '4']:
+                food_items = ['pizza', 'burger', 'pasta', 'sandwich']
+                price = self.food_prices[food_items[int(choice) - 1]]
+                quantity = int(input(f"Enter quantity for {food_items[int(choice) - 1]}: "))
+                self.rooms[phone]['foodbill'] += price * quantity
+            elif choice == '5':
+                break
+            else:
+                print("Invalid Choice!")
+
+    # Check-out Process
+    def check_out(self, phone):
+        if phone in self.rooms:
+            details = self.rooms[phone]
+            duration = int(input("Enter the number of days you stayed: "))
+            if duration < 1:
+                print("Duration must be at least 1 day!")
+                return
+            
+            roombill = self.roomprice[details['room_type']] * duration
+            total = roombill + details['foodbill'] + details['roomservice'] + details['refreshment']
+
+            print("\n*** Check-out Receipt ***")
+            print(f"Name: {details['name']}")
+            print(f"Room Number: {details['room_number']}")
+            print(f"Total Bill: Rs. {total}")
+
+            del self.rooms[phone]
+        else:
+            print("Invalid Room Number!")
+
+    # Cancel Booking
+    def cancel_booking(self, phone):
+        if phone in self.rooms:
+            print("Booking cancelled successfully!")
+            room_number = self.rooms[phone]['room_number']
+            room_type = list(self.available_rooms.keys())[self.rooms[phone]['room_type'] - 1]
+            self.available_rooms[room_type].append(room_number)
+            del self.rooms[phone]
+        else:
+            print("No booking found for this contact number!")
+
+    # New Check-in
+    def new_check_in(self, phone):
+        name = input("Enter client name: ")
+        wifi = input("Do you want WiFi (yes/no)? ").lower() == 'yes'
+        tv = input("Do you want TV Subscription (yes/no)? ").lower() == 'yes'
+        ac = input("Do you want AC (yes/no)? ").lower() == 'yes'
+        
+        while True:
+            room_type = int(input("Choose Room Type (1: Standard, 2: Deluxe, 3: Executive, 4: Suite): "))
+            if room_type not in [1, 2, 3, 4]:
+                print("Invalid choice. Please select a valid room type.")
+                continue
+            break
+        
+        room_type_name = ['std', 'delux', 'execu', 'suite'][room_type - 1]
+        room_number = self.available_rooms[room_type_name].pop(0)
+        self.rooms[phone] = {'name': name, 'phone': phone, 'room_type': room_type, 'room_number': room_number, 
+                             'roomservice': 0, 'foodbill': 0, 'refreshment': 0, 'wifi': wifi, 'tv': tv, 'ac': ac}
+        print(f"Booking Confirmed for {name} in Room {room_number}.")
+
+    # Start Application
+    def start_app(self):
+        while True:
+            print("\n*** WELCOME TO HAMPI HOTEL ***")
+            print("1: Customer\n2: Manager\n3: Exit")
+            choice = input("Enter your choice: ")
+            if choice == '1':
+                self.customer_login()
+            elif choice == '2':
+                self.manager_login()
+            elif choice == '3':
+                break
+
+# Initialize and start the application
+h = Hotel()
+h.start_app()
